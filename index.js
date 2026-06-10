@@ -195,9 +195,9 @@ app.post('/webhook/orders/create', async (req, res) => {
     // WhatsApp de confirmación
     if (telefono) {
       await enviarWhatsApp(telefono,
-        `Hola ${nombre.split(' ')[0]} 👋\n\n` +
-        `Recibimos tu pedido de *${producto}* por *${fmtDOP(valor)}*.\n\n` +
-        `Para confirmar tu entrega responde *SÍ* ✅\n\n` +
+        `¡Hola ${nombre.split(' ')[0]}! 😊\n\n` +
+        `Tu pedido de *${producto}* está listo para ser procesado por *${fmtDOP(valor)}*.\n\n` +
+        `Solo responde *SÍ* para confirmar y lo enviamos enseguida 🚀\n\n` +
         `_${process.env.TIENDA_NOMBRE || 'Tu Tienda RD'}_`
       );
     }
