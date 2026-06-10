@@ -400,6 +400,35 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
+// ── ENDPOINT: PEDIR DIRECCIÓN MEJORADA ───────────────────
+app.post('/api/pedir-direccion', async (req, res) => {
+  const { firebaseKey, telefono, nombre, direccionActual } = req.body || {};
+  if (!telefono || !nombre) return res.status(400).json({ error: 'Faltan datos' });
+
+  try {
+    const nombreCorto = (nombre || '').split(' ')[0];
+    const msg = direccionActual
+      ? `Hola ${nombreCorto} 📍\n\nTenemos un problema con tu dirección de entrega:\n\n_"${direccionActual}"_\n\nNecesitamos una dirección más completa para asegurarnos de entregarte tu *LiberaT x4* sin inconvenientes.\n\nPor favor envíanos tu dirección con:\n✅ Calle y número\n✅ Sector o barrio\n✅ Ciudad\n✅ Referencia si aplica\n\n¡Gracias! 🙏\n\n_${process.env.TIENDA_NOMBRE || 'Liberat RD'}_`
+      : `Hola ${nombreCorto} 📍\n\nAún no tenemos tu dirección de entrega para tu pedido de *LiberaT x4*.\n\nPor favor envíanos:\n✅ Calle y número\n✅ Sector o barrio\n✅ Ciudad\n✅ Referencia si aplica\n\n¡Gracias! 🙏\n\n_${process.env.TIENDA_NOMBRE || 'Liberat RD'}_`;
+
+    await enviarWhatsApp(telefono, msg);
+
+    // Registrar en historial del pedido
+    if (firebaseKey) {
+      const pedido = await fbGet(`pedidos/${firebaseKey}`);
+      if (pedido) {
+        const historial = pedido.historial || [];
+        historial.push({ estado: pedido.estado, fecha: Date.now(), nota: '📍 Se solicitó dirección mejorada por WhatsApp' });
+        await fbUpdate(`pedidos/${firebaseKey}`, { historial, actualizadoEn: Date.now() });
+      }
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── ARRANCAR ──────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`\n🚀 COD Tracker Backend — República Dominicana`);
